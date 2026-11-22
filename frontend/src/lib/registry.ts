@@ -21,7 +21,7 @@ function flatten(v: RawVariant): Variant {
     alpha: c.lora_alpha ?? null,
     scaling: c.lora_alpha != null && v.rank ? c.lora_alpha / v.rank : null,
     targetModules: c.target_modules ?? null,
-    precision: c.precision ?? "—",
+    precision: c.precision ?? "n/a",
     quantization: c.quantization
       ? `${c.quantization.bits}-bit ${c.quantization.quant_type}`
       : null,

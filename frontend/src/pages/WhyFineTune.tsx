@@ -13,24 +13,23 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
         <div className="eyebrow">Part 1</div>
         <h1>A model only knows what it was shown</h1>
         <p className="lede">
-          A pre-trained model has read an enormous amount of text — but not
-          everything, and not your things. Whatever was missing from that data is
-          missing from the model.
+          A pre-trained model has seen a great deal of text, but not your data or
+          your conventions. What was absent from its training data is absent from
+          the model.
         </p>
       </header>
 
       <section className="card">
-        <h2>What this task is, and where it comes from</h2>
+        <h2>The task and where it comes from</h2>
         <p className="body">
-          Turning a plain-English question into a working SQL query is the practical
-          core of every "ask your data a question" product: BI dashboards, support
-          tools, spreadsheet assistants. It is also a clean task for teaching
-          fine-tuning: a generated query either returns the right rows or it does not,
-          so every method below can be scored, not just eyeballed.
+          Translating a question in English into a SQL query underlies most tools
+          that let people query data in plain language. It also suits a lesson on
+          fine-tuning, because a generated query either returns the correct rows or
+          it does not. Every method can therefore be scored objectively.
         </p>
         <p className="body">
-          Neither the model nor the data was built for this lesson. Both are
-          off-the-shelf, and every run here starts from the same pair.
+          Neither the model nor the dataset was built for this lesson. Both are
+          publicly available, and every run starts from the same pair.
         </p>
         <div className="setup-grid">
           <div>
@@ -40,9 +39,8 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
                 Qwen2.5-7B-Instruct
               </a>{" "}
               is a 7-billion-parameter instruction-tuned model from Alibaba's Qwen
-              team, one size in the openly released Qwen2.5 family (0.5B to 72B).
-              Already competent at reading structured data like tables, which this
-              task is entirely built from.
+              team, one size in the openly released Qwen2.5 family (0.5B to 72B). It
+              already reads tabular data well, which this task depends on.
             </dd>
           </div>
           <div>
@@ -56,21 +54,20 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
               <a href="https://arxiv.org/abs/1709.00103" target="_blank" rel="noreferrer">
                 Zhong, Xiong &amp; Socher, 2017
               </a>
-              ). Every question anywhere on this site, including all 1,000 held out
-              for evaluation, comes from this set.
+              ). Every question on this site, including the 1,000 held out for
+              evaluation, comes from this dataset.
             </dd>
           </div>
         </div>
       </section>
 
       <section className="card">
-        <h2>The gap we care about here</h2>
+        <h2>What the model does not yet know</h2>
         <p className="body">
-          Our task is translating an English question into SQL against a specific
-          table, with columns addressed as <code>col0</code>, <code>col1</code>, and the
-          table always called <code>"table"</code>. That last part is a house
-          convention. No amount of general pre-training teaches a model a convention it
-          has never seen.
+          Each question is answered against one table. Columns are named{" "}
+          <code>col0</code>, <code>col1</code> and so on, and the table is always
+          called <code>"table"</code>. These are conventions of this dataset, and no
+          amount of general pre-training teaches a convention the model has never seen.
         </p>
         <div className="example-pair">
           <div>
@@ -83,33 +80,33 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
           </div>
         </div>
         <p className="body">
-          To close a gap like this you keep training the model on data that shows the
-          behaviour you want. That is fine-tuning. Every run on this site trained on the
-          same <code>{lab.dataset}</code> split for {lab.epochs} epochs —
-          about {lab.trainSizeApprox.toLocaleString()} examples. The registry does not
-          record the split size directly, so that figure is derived from the recorded
-          step count and batch size, not measured.
+          Fine-tuning closes this gap by continuing to train the model on examples of
+          the behaviour we want. Every run on this site trained on the same{" "}
+          <code>{lab.dataset}</code> split for {lab.epochs} epochs, about{" "}
+          {lab.trainSizeApprox.toLocaleString()} examples. The registry does not record
+          the split size, so this figure is derived from the step count and batch size
+          rather than measured.
         </p>
       </section>
 
       <section className="card">
-        <h2>The obvious approach: retrain everything</h2>
+        <h2>The direct approach: train every weight</h2>
         <p className="body">
-          {ARCH.totalParams.toLocaleString()} parameters, all of them unfrozen. Every
-          weight gets a gradient. The optimiser keeps running statistics on top of
-          that, and activations have to be held for the backward pass.
+          Full fine-tuning updates all {ARCH.totalParams.toLocaleString()} parameters.
+          Each one needs a gradient, the optimiser keeps two running statistics per
+          parameter, and activations must be stored for the backward pass.
         </p>
 
         <div className="mem-stack">
           <MemRow label="The weights themselves" detail={`${ARCH.totalParams.toLocaleString()} × 2 bytes (bf16)`} gb={weightsGb} max={full.peakMemoryGb} />
-          <MemRow label="+ gradients, optimiser state, activations" detail="gradient checkpointing was enabled, which trades compute to hold this down" gb={full.peakMemoryGb - weightsGb} max={full.peakMemoryGb} accent />
+          <MemRow label="+ gradients, optimiser state, activations" detail="gradient checkpointing was enabled, trading extra compute for lower memory" gb={full.peakMemoryGb - weightsGb} max={full.peakMemoryGb} accent />
           <div className="mem-total">
             <span>Measured peak</span>
             <strong>{full.peakMemoryGb.toFixed(1)} GB</strong>
           </div>
         </div>
 
-        <h3 className="sub-head">Which cards can even run it</h3>
+        <h3 className="sub-head">Which GPUs can run it</h3>
         <div className="gpu-fit">
           {GPU_RATES.map((g) => {
             const fits = full.peakMemoryGb <= g.memoryGb;
@@ -124,13 +121,13 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
           })}
         </div>
         <p className="muted">
-          Rates are typical on-demand rentals, not measurements. The run itself was
-          done on an H200.
+          Rates are typical on-demand rental prices, not measurements. The runs used
+          an H200.
         </p>
       </section>
 
       <section className="card">
-        <h2>What that one run cost</h2>
+        <h2>What one full fine-tune cost</h2>
         <div className="kpi-row">
           <Kpi v={duration(full.trainingMinutes)} l="training time" />
           <Kpi v={`${full.peakMemoryGb.toFixed(1)} GB`} l="peak GPU memory" />
@@ -138,14 +135,15 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
           <Kpi v={money(costUsd(full.trainingMinutes, "h100"))} l="at $2.99/hr on an H100" />
         </div>
         <p className="body">
-          The money is survivable. The <strong>{size(full.checkpointMb)} checkpoint</strong> is
-          the part that hurts. That is a full copy of the model for one task. Ten tasks
-          means ten copies, {size(full.checkpointMb * 10)} on disk, and a fresh set of
-          weights to load every time you switch.
+          The compute cost is modest. The larger cost is the{" "}
+          <strong>{size(full.checkpointMb)} checkpoint</strong>, a complete copy of the
+          model for a single task. Ten tasks require ten copies, or{" "}
+          {size(full.checkpointMb * 10)} of storage, and switching tasks means loading a
+          different set of weights.
         </p>
         <div className="callout">
-          <strong>So: can we get the new behaviour without moving 7.62 billion numbers?</strong>
-          <span>That question is what LoRA answers.</span>
+          <strong>Can the model learn the new behaviour without updating all 7.62 billion weights?</strong>
+          <span>LoRA, the subject of Part 2, is one answer.</span>
         </div>
         <button className="chip primary next-btn" onClick={onNext}>
           Continue to LoRA →

@@ -27,21 +27,22 @@ whether one is reachable, but the app runs completely without it.
 
 ## The four parts
 
-**1 · Why fine-tune** — the knowledge gap, full fine-tuning as the obvious answer,
-and the wall it hits: 76.4 GB peak memory, a 15.24 GB checkpoint per task, and only
-two of four common cards able to run it.
+**1 · Why fine-tune.** What the base model does not know, full fine-tuning as the
+direct answer, and its cost: 76.4 GB peak memory, a 15.24 GB checkpoint per task, and
+only two of four common GPUs able to run it.
 
-**2 · LoRA** — an eight-step walkthrough of ΔW = BA on a real `q_proj`, the four
-adapted matrices at true shapes, rank explorer, and the rank-vs-accuracy curve with
-its error band.
+**2 · LoRA.** An overview of the PEFT families (adapters, prompt tuning, low-rank,
+selective), an eight-step walkthrough of ΔW = BA on a real `q_proj`, the four adapted
+matrices at true shapes, a rank explorer, and the rank-versus-accuracy curve.
 
-**3 · QLoRA** — NF4 with the real 16 levels, an interactive worked example that
-starts on a weight which actually quantises badly, the memory arithmetic, and the
-serving-base comparison below.
+**3 · QLoRA.** An interactive primer on quantisation, NF4 with its 16 levels, a worked
+example that starts on a weight which quantises badly, the memory arithmetic, and the
+serving-base comparison described below.
 
-**4 · Playground** — select an experiment, replay its recorded loss curve, read its
-measured metrics, compare any subset on any metric, and explore all 1,000 held-out
-questions.
+**4 · Playground.** Replay any experiment's recorded loss curve and metrics, compare
+any subset on any metric, test whether a gap is real with paired tests, explore all
+1,000 held-out questions, and see how the experiment scales down to 0.5B to 3B
+models (with `notebooks/mini_lab.ipynb` for a run on a free Colab T4).
 
 ## What the data says
 
@@ -91,8 +92,8 @@ bases and puts QLoRA adapters on the 4-bit one.
 **SQL text and SQL behaviour are different things.** Over 1,000 questions: 635
 produce identical SQL from all eleven, 263 genuinely split, **48 produce different
 SQL that is all correct**, and 54 produce different SQL that is all wrong. Counting
-identical SQL too, 109 questions are missed by all eleven. Q603 is the clearest —
-three different `COUNT(colN)` queries, none matching gold, all returning the gold
+identical SQL too, 109 questions are missed by all eleven. Q603 is the clearest
+example: three different `COUNT(colN)` queries, none matching gold, all returning the gold
 rows.
 
 ## Regenerating the data
@@ -116,7 +117,7 @@ run `python3 scripts/registry_from_probes.py`.
 
 Two flavours. A write-scoped `HF_TOKEN` is needed for either.
 
-**Static — free, and it is the whole product.** The production build is fully
+**Static: free, and it includes the whole lesson.** The production build is fully
 self-contained: the lesson, the experiment replay, every comparison, and all 1,000
 recorded questions work with no server at all.
 
@@ -126,7 +127,7 @@ HF_TOKEN=hf_xxx python3 scripts/deploy_space.py static <user>/<space-name>
 
 Uploads 27 files, 2.3 MB, onto free CPU Basic hardware.
 
-**Docker — runs a real backend alongside it.** FastAPI serves the built frontend
+**Docker: runs a real backend alongside it.** FastAPI serves the built frontend
 and the API on one origin, so there is no CORS to configure and no `VITE_API_BASE`
 to set. This makes `/api/health` genuinely report the loaded bases and adapters
 instead of "not configured," but see the note above: no UI path calls
@@ -140,16 +141,16 @@ Then pick hardware under the Space's Settings:
 
 | `LOAD_BASES` | Serves | Minimum hardware |
 |---|---|---|
-| `qlora` | the five QLoRA adapters | Nvidia T4 — 16 GB |
-| `both` (default) | LoRA + QLoRA | Nvidia L4 / A10G — 24 GB |
-| `both` + `LOAD_FULL_FT=1` | all eleven | Nvidia L40S — 48 GB (~35 GB used) |
+| `qlora` | the five QLoRA adapters | Nvidia T4, 16 GB |
+| `both` (default) | LoRA + QLoRA | Nvidia L4 / A10G, 24 GB |
+| `both` + `LOAD_FULL_FT=1` | all eleven | Nvidia L40S, 48 GB (~35 GB used) |
 
 The bases warm up in a background thread at startup, so the ~16 GB download and
 three model loads happen before the first request instead of during it.
 `/api/health` reports `models: cold | loading | ready | error | no_gpu`, and the UI
 shows that state rather than hanging.
 
-Free CPU Basic has 16 GB of RAM and no CUDA, so it cannot host live inference —
+Free CPU Basic has 16 GB of RAM and no CUDA, so it cannot host live inference,
 but a Docker Space on CPU still serves the whole lesson and reports live inference
 as unavailable.
 
@@ -160,9 +161,9 @@ as unavailable.
 `k_proj`/`v_proj` output 512 features rather than 3,584. The parameter counts that
 fall out reproduce `registry.json` exactly (r=4 → 2,523,136; r=64 → 40,370,176).
 Matrices in one figure share a pixels-per-element unit, so a dimension two matrices
-have in common is drawn at the same size. Where a figure cannot be to scale — a
-rank-4 sliver beside a 3,584-wide matrix is under a pixel — it says so and pairs
-itself with a to-scale bar.
+have in common is drawn at the same size. Where a figure cannot be to scale (a
+rank-4 strip beside a matrix 3,584 wide is narrower than a pixel), it says so and
+adds a bar drawn to scale.
 
 **Colour.** Method carries hue, rank carries lightness. Colour binds to the variant,
 never to its position in a selection, so filtering never repaints the survivors.
@@ -191,7 +192,7 @@ uvicorn backend.app:app --port 8000        # LOAD_FULL_FT=1 to add full_ft
 GET  /api/health     GET /api/registry    GET /api/examples    POST /api/run
 ```
 
-Two bases load once — bf16 for LoRA, 4-bit NF4 for QLoRA — and adapters switch with
+Two bases load once, bf16 for LoRA and 4-bit NF4 for QLoRA, and adapters switch with
 `set_adapter()` rather than reloading a 7B model per request.
 
 **Hardware required.** The bf16 base is 15.2 GB of weights, and the QLoRA path needs
@@ -206,8 +207,8 @@ from the recorded Phase 1 probe run: no UI path calls `POST /api/run`. Everythin
 else in this project runs anywhere, on recorded artifacts alone, which is the point:
 a static deployment is only files on a CDN and can never run a 7B model itself.
 
-**Not verified:** the backend has never been executed against a live request —
-there is no GPU on this machine. It parses and the adapter-switching structure is
+**Not verified:** the backend has never been executed against a live request,
+because there is no GPU on the development machine. It parses and the adapter-switching structure is
 right, but treat it as untested.
 
 ### If you want to actually run it

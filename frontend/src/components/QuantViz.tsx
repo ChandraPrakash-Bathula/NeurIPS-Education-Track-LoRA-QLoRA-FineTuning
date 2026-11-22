@@ -37,8 +37,8 @@ export default function QuantViz() {
           ))}
         </div>
         <div className="muted">
-          absmax of the block = <strong>{absmax.toFixed(3)}</strong> — stored once, in
-          full precision, and used to rescale the whole block
+          absmax of the block = <strong>{absmax.toFixed(3)}</strong>, stored once in full precision and used
+          to rescale the whole block
         </div>
       </div>
 
@@ -66,7 +66,7 @@ export default function QuantViz() {
       </ol>
 
       <div className="nf4-axis">
-        <div className="muted">the 16 NF4 levels — note how they cluster near zero</div>
+        <div className="muted">the 16 NF4 levels, clustered near zero</div>
         <svg viewBox="0 0 520 46" width="100%">
           <line x1="10" y1="30" x2="510" y2="30" stroke="var(--axis)" strokeWidth="1" />
           {NF4_LEVELS.map((lv, i) => {

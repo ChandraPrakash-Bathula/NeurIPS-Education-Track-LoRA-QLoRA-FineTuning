@@ -31,9 +31,9 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
         <div className="eyebrow">Part 3</div>
         <h1>QLoRA: shrink the part you froze</h1>
         <p className="lede">
-          LoRA stopped training the base model but still had to <em>hold</em> it —
-          all {bf16Gb.toFixed(1)} GB of it. QLoRA stores those frozen weights in four
-          bits instead of sixteen.
+          LoRA no longer trains the base model, but it must still hold all{" "}
+          {bf16Gb.toFixed(1)} GB of it in memory. QLoRA stores those frozen weights in
+          four bits instead of sixteen.
         </p>
       </header>
 
@@ -42,13 +42,13 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
       <QLoRAArchDiagram />
 
       <section className="card">
-        <h2>Four bits, chosen for how weights are actually distributed</h2>
+        <h2>Four bits, placed where the weights are</h2>
         <p className="body">
-          Neural network weights are roughly normally distributed around zero. Splitting
-          the range into 16 evenly spaced buckets would waste most of them on the tails
-          where almost no weights live. NF4 instead places its 16 levels so that an
-          equal share of a normal distribution falls into each — dense near zero, sparse
-          at the edges.
+          Trained weights are approximately normally distributed around zero. Sixteen
+          evenly spaced levels would spend most of their resolution on the tails, where
+          few weights lie. NF4 instead places its 16 levels so that each covers an equal
+          share of a normal distribution: closely spaced near zero and widely spaced at
+          the extremes.
         </p>
         <QuantViz />
       </section>
@@ -61,7 +61,7 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
               <tr><th>Storing {n.toLocaleString()} frozen weights</th><th>Bits each</th><th>Size</th></tr>
             </thead>
             <tbody>
-              <tr><td>bf16 — what LoRA holds</td><td>16</td><td>{bf16Gb.toFixed(2)} GB</td></tr>
+              <tr><td>bf16 (what LoRA holds)</td><td>16</td><td>{bf16Gb.toFixed(2)} GB</td></tr>
               <tr><td>NF4 values</td><td>4</td><td>{nf4Gb.toFixed(2)} GB</td></tr>
               <tr>
                 <td>+ one fp32 absmax per {BLOCK_SIZE}-weight block</td>
@@ -69,7 +69,7 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
                 <td>{constGb.toFixed(2)} GB</td>
               </tr>
               <tr>
-                <td>+ double quantisation — those constants quantised too</td>
+                <td>+ double quantisation (the constants themselves quantised)</td>
                 <td>{((dqGb * 1e9 * 8) / n).toFixed(2)}</td>
                 <td>{dqGb.toFixed(2)} GB</td>
               </tr>
@@ -82,36 +82,36 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
           </table>
         </div>
         <p className="body">
-          That is <strong>{(bf16Gb - nf4Gb - dqGb).toFixed(1)} GB</strong> saved on the
-          frozen weights alone. The adapters stay in bf16 — they are the part being
-          trained, and they are tiny anyway.
+          This saves <strong>{(bf16Gb - nf4Gb - dqGb).toFixed(1)} GB</strong> on the
+          frozen weights alone. The adapters remain in bf16, since they are the part
+          being trained and are small in any case.
         </p>
 
         <div className="callout warn">
           <strong>The measured saving is smaller than the arithmetic: {(l.peakMemoryGb - q.peakMemoryGb).toFixed(1)} GB, not {(bf16Gb - nf4Gb - dqGb).toFixed(1)} GB.</strong>
           <span>
-            Peak memory is not just weights. Activations, gradient-checkpoint buffers and
-            the temporarily dequantised tiles needed for each matmul are all unchanged by
-            quantisation. At r={rank}: LoRA peaked at {l.peakMemoryGb.toFixed(1)} GB,
-            QLoRA at {q.peakMemoryGb.toFixed(1)} GB. Storage maths and peak-memory
-            measurements are different quantities, and this is exactly where students
-            expect them to match and they do not.
+            Peak memory includes more than the weights. Activations, gradient-checkpoint
+            buffers and the temporarily dequantised blocks needed for each matrix
+            multiplication are unaffected by quantisation. At r={rank}, LoRA peaked at{" "}
+            {l.peakMemoryGb.toFixed(1)} GB and QLoRA at {q.peakMemoryGb.toFixed(1)} GB.
+            Storage arithmetic and measured peak memory are different quantities, and
+            the distinction is easy to miss.
           </span>
         </div>
       </section>
 
       <section className="card">
-        <h2>The base you serve it on is part of the method</h2>
+        <h2>The serving base is part of the method</h2>
         <p className="body">
-          A QLoRA adapter loads onto a bf16 base without complaint. Both serving modes
-          were run over the full held-out set, so the cost of that convenience is
-          measurable.
+          A QLoRA adapter can be loaded onto a bf16 base without any error. Both serving
+          configurations were evaluated on the full held-out set, so the effect of this
+          choice can be measured.
         </p>
         <ServingBaseComparison />
       </section>
 
       <section className="card">
-        <h2>What it costs you</h2>
+        <h2>The cost of QLoRA</h2>
         <div className="rank-picker">
           <span className="muted">rank r</span>
           {RANKS.map((r) => (
@@ -141,7 +141,7 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
                 <td>Checkpoint</td>
                 <td>{size(l.checkpointMb)}</td>
                 <td>{size(q.checkpointMb)}</td>
-                <td>identical — same adapter shapes</td>
+                <td>identical (same adapter shapes)</td>
               </tr>
               <tr>
                 <td>Execution accuracy</td>
@@ -156,16 +156,16 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
           </table>
         </div>
         <p className="body">
-          The trade is explicit: you buy memory with time. Every forward and backward
-          pass has to dequantise blocks back to bf16 before it can multiply them, and
-          that arithmetic is not free.
+          QLoRA trades time for memory. Every forward and backward pass must convert
+          the quantised blocks back to bf16 before multiplying them, and that
+          conversion takes time.
         </p>
         <div className="callout">
-          <strong>Why it matters: {q.peakMemoryGb.toFixed(1)} GB fits on a 24 GB card.</strong>
+          <strong>Why this matters: {q.peakMemoryGb.toFixed(1)} GB fits on a 24 GB GPU.</strong>
           <span>
-            Full fine-tuning needed {lab.byId.get("full_ft")!.peakMemoryGb.toFixed(0)} GB
-            and an 80 GB accelerator. QLoRA moves this task onto hardware people
-            actually own.
+            Full fine-tuning needed {lab.byId.get("full_ft")!.peakMemoryGb.toFixed(0)} GB,
+            which requires an 80 GB accelerator. QLoRA brings the same task within reach
+            of widely available hardware.
           </span>
         </div>
         <button className="chip primary next-btn" onClick={onNext}>

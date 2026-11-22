@@ -90,15 +90,15 @@ export default function PeftFamily() {
         Fewer trainable parameters does not automatically mean less memory. TinyTL (
         <a href="https://arxiv.org/abs/2007.11622" target="_blank" rel="noreferrer">Cai et al., 2020</a>)
         showed that the stored activations, not the parameters, are often the bottleneck.
-        You will see the same effect measured on the QLoRA page.
+        The QLoRA page shows the same effect in measured data.
       </p>
       <div className="callout">
         <strong>Why this lesson only measures LoRA and QLoRA</strong>
         <span>
           They are the most widely used PEFT methods for large language models, they add
           no inference cost once merged, and QLoRA builds directly on LoRA. Adapter and
-          prompt methods were not run here, so nothing on this site measures them. A fair
-          question to keep in mind: prompt tuning trains even fewer parameters than LoRA
+          prompt methods were not run here, so nothing on this site measures them. An open
+          question: prompt tuning trains even fewer parameters than LoRA
           at r=4. Would it learn this task's <code>col0</code> / <code>"table"</code>{" "}
           convention as well?
         </span>

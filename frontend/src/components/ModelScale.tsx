@@ -31,12 +31,12 @@ export default function ModelScale({ lab }: { lab: Lab }) {
 
   return (
     <section className="card">
-      <h2>Too big to try yourself? Scale it down</h2>
+      <h2>Reproducing the experiment at smaller scale</h2>
       <p className="body">
-        This lesson uses a 7B model because that is where the costs become impossible to
-        ignore. The same methods work on smaller models in the same Qwen2.5 family. The
-        memory each method needs grows with the parameter count, so you can work it out
-        before you rent anything.
+        This lesson uses a 7B model because at that size the differences in cost are
+        large and clearly measurable. The same methods apply to the smaller models of
+        the Qwen2.5 family. Because memory grows with the parameter count, the
+        requirement can be estimated before any hardware is rented.
       </p>
       <div className="scroll-x">
         <table>
@@ -67,21 +67,23 @@ export default function ModelScale({ lab }: { lab: Lab }) {
         </table>
       </div>
       <p className="muted">
-        Calculated rows count only what scales with parameters: weights, plus gradients
-        and two Adam states for full fine-tuning ({FULL_BPP} bytes per parameter in this
-        sweep's bf16 setup; the common fp32-master setup needs about 16). Activations
-        come on top. At 7B they added the gap between the calculated and measured rows,
-        at batch 8 × 512 tokens. A smaller batch shrinks them. Green = under 16 GB, the
-        size of a free Colab T4, before activations.
+        The calculated rows count only memory that scales with the number of
+        parameters: the weights, plus gradients and two Adam states for full
+        fine-tuning ({FULL_BPP} bytes per parameter in this sweep's bf16 setup; the
+        common setup with fp32 master weights needs about 16). Activations are
+        additional. At 7B, with batches of 8 sequences of 512 tokens, they account for
+        the gap between the calculated and measured rows; smaller batches reduce them.
+        Green marks configurations under 16 GB, the memory of a free Colab T4, before
+        activations.
       </p>
       <div className="callout">
         <strong>Run a small version yourself</strong>
         <span>
           <code>notebooks/mini_lab.ipynb</code> fine-tunes Qwen2.5-0.5B-Instruct with
-          LoRA on a slice of WikiSQL and scores it by execution accuracy, using the same
+          LoRA on a subset of WikiSQL and scores it by execution accuracy, with the same
           prompt format and metric as this lesson. It runs on a free Colab T4 or an
-          Apple-silicon laptop. Expect different absolute numbers: a 0.5B model, a
-          smaller training set and fewer steps are a different experiment.
+          Apple-silicon laptop. The absolute numbers will differ, since a 0.5B model, a
+          smaller training set and fewer steps make a different experiment.
         </span>
       </div>
     </section>

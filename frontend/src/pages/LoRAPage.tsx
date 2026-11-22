@@ -27,8 +27,8 @@ export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolea
         <div className="eyebrow">Part 2</div>
         <h1>LoRA: train the update, not the model</h1>
         <p className="lede">
-          Instead of moving every weight, freeze them all and learn a small,
-          low-rank correction that gets added on top.
+          Rather than updating every weight, LoRA freezes the model and learns a
+          small, low-rank correction that is added to it.
         </p>
       </header>
 
@@ -50,10 +50,10 @@ export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolea
       <section className="card">
         <h2>Every matrix LoRA touches, at r={rank}</h2>
         <p className="body">
-          The sweep adapted the four attention projections in all {ARCH.layers} layers —{" "}
-          <strong>{ADAPTED_MATRICES} matrices</strong>. Note that <code>k_proj</code> and{" "}
-          <code>v_proj</code> are much shorter than the others: Qwen2.5 uses grouped-query
-          attention, so they output only {ARCH.kvHeads} heads × {ARCH.headDim} ={" "}
+          The sweep adapted the four attention projections in all {ARCH.layers} layers,{" "}
+          <strong>{ADAPTED_MATRICES} matrices</strong> in total. <code>k_proj</code> and{" "}
+          <code>v_proj</code> are smaller than the others because Qwen2.5 uses
+          grouped-query attention: they output {ARCH.kvHeads} heads × {ARCH.headDim} ={" "}
           {ARCH.kvHeads * ARCH.headDim} features instead of {ARCH.hidden}.
         </p>
 
@@ -125,17 +125,17 @@ export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolea
           </table>
         </div>
         <p className="muted">
-          The bottom row is exactly what the training run reported:{" "}
+          The bottom row matches the count reported by the training run:{" "}
           <strong>{v.trainable.toLocaleString()}</strong> trainable parameters,{" "}
           {v.trainablePct.toFixed(3)}% of the model.
         </p>
       </section>
 
       <section className="card">
-        <h2>What each rank actually buys</h2>
+        <h2>What each rank provides</h2>
         <p className="body">
-          Rank is the one knob. It sets how much room the correction has to express
-          itself — and it is the only thing changing across these five runs.
+          Rank sets how expressive the update can be. It is the only setting that
+          changes across these five runs.
         </p>
         <div className="rank-cards">
           {RANKS.map((r) => {
@@ -165,17 +165,18 @@ export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolea
           })}
         </div>
         <div className="callout">
-          <strong>Sixteen times the rank did not buy a measurable gain here.</strong>
+          <strong>A sixteenfold increase in rank produced no measurable gain here.</strong>
           <span>
             r=4 scored {pct(lab.byId.get("lora_r4")!.execAccuracy)} and r=64 scored{" "}
             {pct(lab.byId.get("lora_r64")!.execAccuracy)}.
             {r4r64 && <>
-              {" "}On the same questions, r=4 alone got {r4r64.a_only} right and r=64 alone
-              got {r4r64.b_only}: a paired McNemar test gives p = {fmtP(r4r64.mcnemar_p)}.
+              {" "}On the same questions, {r4r64.a_only} were answered correctly only by r=4
+              and {r4r64.b_only} only by r=64; a paired McNemar test gives p ={" "}
+              {fmtP(r4r64.mcnemar_p)}.
             </>}{" "}
             For this model, task and training budget, rank was not the limiting factor.
-            Would that hold for a smaller model, or a task further from what the model
-            already knows?
+            Would the same hold for a smaller model, or for a task further from what the
+            model already knows?
           </span>
         </div>
       </section>
@@ -184,7 +185,7 @@ export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolea
                  sePts={lab.standardErrorPts} />
 
       <section className="card">
-        <h2>Against the full fine-tune</h2>
+        <h2>Compared with full fine-tuning</h2>
         <div className="versus">
           <Versus label="Trainable parameters"
                   a={params(full.trainable)} b={params(v.trainable)}
@@ -201,15 +202,15 @@ export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolea
                     + (vsFull ? ` · paired p = ${fmtP(vsFull.mcnemar_p)}` : "")} />
         </div>
         <p className="muted">
-          Accuracy differences are tested with a paired test on the {lab.evalN.toLocaleString()}{" "}
-          shared questions; see "Is a gap real?" in the playground. In this sweep no adapter
-          scored below full fine-tuning, but that rests on one seed and one learning rate
-          per method.
+          Accuracy differences are tested with a paired test on the{" "}
+          {lab.evalN.toLocaleString()} shared questions (see "Is a gap real?" in the
+          playground). No adapter scored below full fine-tuning in this sweep, but that
+          result rests on one seed and one learning rate per method.
         </p>
         <p className="body">
-          The checkpoint difference is the one that changes how you work. At{" "}
-          {size(v.checkpointMb)} you can keep a folder of adapters, one per task, and
-          hot-swap them against a single copy of the base model.
+          The difference in checkpoint size has the largest practical effect. At{" "}
+          {size(v.checkpointMb)} per adapter, one can store an adapter for each task and
+          swap them on a single copy of the base model.
         </p>
         <button className="chip primary next-btn" onClick={onNext}>
           Continue to QLoRA →

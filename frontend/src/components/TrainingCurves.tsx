@@ -104,7 +104,7 @@ export default function TrainingCurves({ variants, dark }: { variants: Variant[]
   return (
     <ChartCard
       title="Training loss"
-      note="Log loss axis, faceted by method so rank reads as shade within one hue, never as a new colour."
+      note="Log loss axis. One panel per method; within a panel, darker shades are higher ranks."
     >
       <div className="facets">
         {methods.map((m) => (
@@ -112,9 +112,10 @@ export default function TrainingCurves({ variants, dark }: { variants: Variant[]
         ))}
       </div>
       <div className="chart-note">
-        Loss is on a log axis: every run falls roughly two orders of magnitude, and the
-        mid-training spikes (QLoRA r=64 hits 5.28 at step 3,025) would otherwise flatten
-        the whole curve. Those spikes recover within a few hundred steps.
+        Loss is plotted on a log axis because every run falls by roughly two orders of
+        magnitude, and the spikes during training (QLoRA r=64 reaches 5.28 at step
+        3,025) would otherwise flatten the rest of the curve. Each spike recovers within
+        a few hundred steps.
       </div>
     </ChartCard>
   );

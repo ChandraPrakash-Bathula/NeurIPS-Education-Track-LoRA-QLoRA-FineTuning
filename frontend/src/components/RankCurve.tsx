@@ -33,7 +33,7 @@ export default function RankCurve({
 
   return (
     <ChartCard
-      title="Does rank buy accuracy?"
+      title="Does a higher rank improve accuracy?"
       note="Execution accuracy against LoRA rank, both methods overlaid."
     >
       <ResponsiveContainer width="100%" height={280}>
@@ -108,9 +108,9 @@ export default function RankCurve({
         ]}
       />
       <div className="chart-note">
-        The band is one standard error on the full fine-tune's score by itself. It is
-        not a test: whether two models differ is decided by a paired test on the
-        questions they share (see "Is a gap real?" in the playground). By that test,
+        The band shows one standard error on the full fine-tune's score alone. It is not
+        a significance test; whether two models differ is decided by a paired test on
+        the questions they share (see "Is a gap real?" in the playground). By that test,
         r=4 and r=64 do not differ measurably for either method.
       </div>
     </ChartCard>

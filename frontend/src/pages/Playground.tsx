@@ -20,29 +20,29 @@ const METHODS: Method[] = ["full_ft", "lora", "qlora"];
 
 const PROS: Record<Method, { good: string[]; bad: string[] }> = {
   full_ft: {
-    good: ["Every parameter is free to move — the most expressive option available",
-           "No adapter machinery: the output is just a model",
-           "The default baseline in most papers, so results compare easily"],
-    bad: ["Needs an 80 GB accelerator; will not fit on a 40 GB card",
-          "A full model checkpoint per task — ten tasks means ten copies",
-          "The most expensive of the three to rent",
+    good: ["Every parameter can change, the most expressive option",
+           "No adapters to manage; the result is an ordinary model",
+           "The standard baseline in most papers, which eases comparison"],
+    bad: ["Requires an 80 GB accelerator; does not fit on a 40 GB GPU",
+          "One full model checkpoint per task, so ten tasks need ten copies",
+          "The most expensive of the three to run",
           "In this sweep (one seed, one learning rate) it scored below the adapters"],
   },
   lora: {
     good: ["Hundreds of times fewer trainable parameters",
-           "Adapter checkpoints small enough to keep a folder of",
-           "Fastest of the three — far fewer gradients to compute",
+           "Adapter checkpoints small enough to keep one per task",
+           "Fastest of the three, since far fewer gradients are computed",
            "Many adapters can share one copy of the base model"],
     bad: ["The base model still sits in memory in bf16 during training",
           "Rank is one more hyperparameter to justify",
-          "Only the targeted modules adapt — here, attention only"],
+          "Only the targeted modules adapt (here, attention only)"],
   },
   qlora: {
-    good: ["Lowest memory of the three; fits on hardware people own",
+    good: ["Lowest memory of the three; fits on widely available GPUs",
            "Adapter checkpoints identical in size to LoRA's",
            "No measurable accuracy difference from LoRA at the same rank in this sweep"],
-    bad: ["Slowest per step — every matmul dequantises first",
-          "Quantisation is lossy; the frozen base is permanently approximated",
+    bad: ["Slowest per step, because every matrix multiplication dequantises first",
+          "Quantisation is lossy, so the frozen base is only approximated",
           "Serving the adapter on a bf16 base changes its accuracy (see the QLoRA page)"],
   },
 };
@@ -72,8 +72,8 @@ export default function Playground({ lab, dark }: { lab: Lab; dark: boolean }) {
         <div className="eyebrow">Part 4</div>
         <h1>Fine-Tuning Laboratory</h1>
         <p className="lede">
-          Eleven experiments were run. Select one, replay what actually happened, and
-          compare it against the others. Nothing here trains a model.
+          Eleven experiments were run. Select one to replay its recorded results and
+          compare it with the others. Nothing on this page trains a model.
         </p>
       </header>
 
@@ -185,8 +185,8 @@ export default function Playground({ lab, dark }: { lab: Lab; dark: boolean }) {
       <section className="card">
         <h2>Compare experiments</h2>
         <p className="body">
-          Every variant in the registry. Colour follows the variant, so changing the
-          selection never repaints the ones that stay.
+          All eleven variants are listed. Each keeps its colour when the selection
+          changes.
         </p>
         <div className="compare-picker">
           {lab.variants.map((v) => (
@@ -233,18 +233,18 @@ export default function Playground({ lab, dark }: { lab: Lab; dark: boolean }) {
           checkpoint size.
         </strong>
         <span>
-          Which would you deploy? Before answering, note what these runs cannot tell you.
+          Which would you deploy? Before answering, consider what these runs cannot show.
           They are one model (Qwen2.5-7B-Instruct), one task (WikiSQL), one seed, about{" "}
           {lab.trainSizeApprox.toLocaleString()} training examples, and one learning rate
-          per method. Treat the results as evidence about this setup, not as rules.
+          per method. The results are evidence about this setup, not general rules.
         </span>
       </div>
 
       <section className="card">
         <h2>Questions to investigate</h2>
         <p className="body">
-          None of these has a single answer. Use the panels above, and say what evidence
-          would change your mind.
+          None of these has a single answer. Use the panels above, and state what
+          evidence would change your conclusion.
         </p>
         <ol className="body questions">
           <li>

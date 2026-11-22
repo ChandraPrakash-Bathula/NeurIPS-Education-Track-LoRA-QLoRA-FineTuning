@@ -18,11 +18,11 @@ const KIND_COPY = {
   },
   split: {
     title: "Genuinely split",
-    blurb: "Some variants get it right and others do not — the cases where the choice of method actually shows up.",
+    blurb: "Some variants answer correctly and others do not. These are the cases where the choice of method matters.",
   },
   all_wrong: {
     title: "All eleven miss",
-    blurb: "Disagreement with nothing correct. These mark the ceiling of the task, not of any one method.",
+    blurb: "The variants disagree and none is correct. These mark the limit of the task rather than of any one method.",
   },
 } as const;
 
@@ -93,7 +93,7 @@ export default function SqlLab({ variants, dark, backend }: {
         <p className="body">
           All {dis.n_questions.toLocaleString()} held-out questions, answered by every
           variant during Phase 1. These are <Provenance source="recorded" /> outputs
-          replayed from disk — greedy decoding, so a question always gives the same SQL.
+          replayed from disk. Decoding was greedy, so a question always yields the same SQL.
         </p>
         <div className={`backend-status backend-${backend.state}`}>
           <span className="state-dot" aria-hidden />
@@ -102,10 +102,9 @@ export default function SqlLab({ variants, dark, backend }: {
           {backend.state === "not_configured" && (
             <span>
               <strong>Recorded outputs.</strong> No inference backend is attached, so
-              every answer below is replayed from the Phase 1 probe run rather than
-              generated now — all {dis.n_questions.toLocaleString()} held-out questions.
-              A static page is only files; running a 7B model needs a GPU process
-              somewhere. Point this page at one below and live generation switches on.
+              every answer below, for all {dis.n_questions.toLocaleString()} held-out
+              questions, is replayed from the Phase 1 probe run. Generating new answers
+              requires a GPU backend; the README describes how to deploy one.
             </span>
           )}
 
@@ -120,14 +119,14 @@ export default function SqlLab({ variants, dark, backend }: {
             <span>
               {backend.health.models === "ready" ? (
                 <>
-                  <strong>Live inference ready</strong> — {backend.health.adapters.length}{" "}
+                  <strong>Live inference ready:</strong> {backend.health.adapters.length}{" "}
                   adapters resident
                   {backend.health.full_ft_loaded ? " plus full_ft" : ""}, warmed in{" "}
                   {backend.health.models_seconds}s.
                 </>
               ) : backend.health.models === "loading" ? (
                 <>
-                  <strong>Backend warming up</strong> — loading the bases (
+                  <strong>Backend warming up:</strong> loading the base models (
                   {backend.health.models_seconds}s elapsed; the first load pulls about
                   16&nbsp;GB). Recorded answers below work now.
                 </>
@@ -143,7 +142,7 @@ export default function SqlLab({ variants, dark, backend }: {
                   recorded run.
                 </>
               ) : (
-                <>Backend reachable — {backend.health.adapters.length} adapters registered.</>
+                <>Backend reachable: {backend.health.adapters.length} adapters registered.</>
               )}
             </span>
           )}
@@ -176,7 +175,7 @@ export default function SqlLab({ variants, dark, backend }: {
         <p className="muted lab-blurb">
           {shownViaTab
             ? KIND_COPY[kind].blurb
-            : "Reached by search, not one of the cases above — its category may differ from the tab selected."}
+            : "Found by search rather than from the cases above, so its category may differ from the selected tab."}
         </p>
         <div className="lab-cases">
           {featured.map((c) => (
@@ -282,8 +281,8 @@ export default function SqlLab({ variants, dark, backend }: {
               <span>
                 {equivalenceReason(groups.map((g) => g.sql)) ??
                   "These queries differ textually but return the same rows."}{" "}
-                Execution accuracy scores the rows returned, not the SQL text — which is
-                why a query can look nothing like the gold answer and still be right.
+                Execution accuracy scores the rows returned, not the SQL text, so a query
+                can differ substantially from the gold answer and still be correct.
               </span>
             </div>
           )}

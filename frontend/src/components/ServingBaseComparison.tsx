@@ -70,32 +70,32 @@ export default function ServingBaseComparison() {
       </div>
       <p className="body">
         {allDown ? "Every rank loses accuracy" : "Accuracy shifts"} when the adapter is
-        served on a bf16 base instead of the 4-bit base it was trained against: on
-        average {(meanDrop * 100).toFixed(1)} points over the same{" "}
+        served on a bf16 base instead of the 4-bit base it was trained with, by{" "}
+        {(meanDrop * 100).toFixed(1)} points on average over the same{" "}
         {(1000).toLocaleString()} questions.
       </p>
       <p className="body">
-        Is that real? Tested one rank at a time, mostly not: each drop is a point or two,
-        and only {paired ? paired.serving.filter((x) => x.mcnemar_p < 0.05).length : "…"} of
-        the five reaches p &lt; 0.05. The stronger evidence is that all five go the same
-        way. To test that directly, average the five adapters' results per question
-        and run a paired sign-flip test:{" "}
+        Is the drop real? Tested one rank at a time, mostly not: each drop is one or two
+        points, and only {paired ? paired.serving.filter((x) => x.mcnemar_p < 0.05).length : "…"}{" "}
+        of the five reaches p &lt; 0.05. The stronger evidence is that all five move in
+        the same direction. To test this directly, we average the five adapters'
+        results per question and apply a paired sign-flip test:{" "}
         {g ? <strong>{(g.diff * 100).toFixed(1)} points, p = {fmtP(g.p)}, 95% interval{" "}
           {(g.bootstrap_ci95[0] * 100).toFixed(1)} to {(g.bootstrap_ci95[1] * 100).toFixed(1)}</strong> : "…"}.
       </p>
       <p className="muted">
-        The 4-bit column is the same probe run behind every headline accuracy in this
-        app. Script: <code>scripts/paired_stats.py</code>.
+        The 4-bit column comes from the same probe run as every headline accuracy on
+        this site. Script: <code>scripts/paired_stats.py</code>.
       </p>
 
       <div className="callout warn">
-        <strong>An adapter is trained against a specific base. It is not portable for free.</strong>
+        <strong>An adapter is trained for a specific base and does not transfer without cost.</strong>
         <span>
-          The LoRA weights learned to correct a <em>quantised</em> model. Put them on top
-          of the full-precision weights and they are correcting an error that is no longer
-          there. In this sweep the drop was small, consistent across ranks, and entirely
-          avoidable: serve QLoRA adapters on the 4-bit base, as this project's own
-          evaluation did.
+          The LoRA weights learned to correct a <em>quantised</em> model. Placed on the
+          full-precision weights, they correct an error that is no longer present. In
+          this sweep the drop was small, consistent across ranks and avoidable: QLoRA
+          adapters should be served on the 4-bit base, as in this project's own
+          evaluation.
         </span>
       </div>
     </>

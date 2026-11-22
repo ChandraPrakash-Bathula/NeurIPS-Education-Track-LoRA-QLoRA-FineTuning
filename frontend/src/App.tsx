@@ -73,12 +73,12 @@ export default function App() {
         {page === "playground" && <Playground lab={lab} dark={dark} />}
 
         <footer className="foot">
-          Every measured number here is read from Phase 1's <code>registry.json</code> —
-          11 real training runs of <code>{lab.baseModel}</code> on <code>{lab.dataset}</code>.
-          SQL accuracies come from the recorded per-question probe runs, the same data
-          the significance tests use.
-          Architecture figures come from the model's own <code>config.json</code>. Rental
-          prices are assumptions, and are labelled where they appear.
+          Every measured number on this site comes from <code>registry.json</code>, the
+          record of eleven training runs of <code>{lab.baseModel}</code> on{" "}
+          <code>{lab.dataset}</code>. SQL accuracies come from the per-question probe
+          runs that the significance tests also use. Architecture figures come from the
+          model's <code>config.json</code>. Rental prices are assumptions and are labelled
+          as such.
         </footer>
       </div>
     </>

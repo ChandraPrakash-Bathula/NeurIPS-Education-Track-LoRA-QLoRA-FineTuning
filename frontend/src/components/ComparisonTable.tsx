@@ -16,7 +16,7 @@ export default function ComparisonTable({
     <div className="card">
       <div className="card-head">
         <h2>Every number, side by side</h2>
-        <div className="sub">Straight from <code>registry.json</code> — nothing recomputed here.</div>
+        <div className="sub">Values read directly from <code>registry.json</code>, without recalculation.</div>
       </div>
       <div className="scroll-x">
         <table>

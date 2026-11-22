@@ -7,35 +7,35 @@ const Q = TARGET_MODULES[0]; // q_proj, 3584 x 3584 -- the matrix we walk throug
 const STEPS = [
   {
     title: "One weight matrix",
-    body: "Inside the model sit thousands of weight matrices. Here is one: the query projection of a single attention layer. Every cell is a number the model learned during pre-training.",
+    body: "The model contains about two hundred large weight matrices, seven in each of its 28 layers. This is one of them: the query projection of a single attention layer. Each cell holds a value learned during pre-training.",
   },
   {
     title: "Full fine-tuning updates all of it",
-    body: "To teach the model something new, the obvious move is to keep training every one of those numbers. Each needs a gradient, and Adam keeps two more values per weight on top.",
+    body: "The direct way to teach the model something new is to continue training every one of these values. Each needs a gradient, and the Adam optimiser stores two further values per weight.",
   },
   {
-    title: "So freeze it instead",
-    body: "LoRA's premise: the update a fine-tune applies is highly redundant. It has low intrinsic rank. If that is true, we never need to touch W at all.",
+    title: "LoRA freezes it instead",
+    body: "LoRA rests on one assumption: the change that fine-tuning makes to a weight matrix has low intrinsic rank. If so, W itself never needs to be updated.",
   },
   {
     title: "Add two thin matrices",
-    body: "B has as many rows as W and only r columns. A has r rows and as many columns as W. Only these two are trained.",
+    body: "B has as many rows as W and only r columns. A has r rows and as many columns as W. Only B and A are trained.",
   },
   {
     title: "Multiply them",
-    body: "B × A produces a matrix the exact shape of W. Watch it fill in: every cell of the output is a dot product of one row of B and one column of A.",
+    body: "The product B × A has exactly the shape of W. Each cell of the result is the dot product of one row of B with one column of A.",
   },
   {
-    title: "Same shape, far fewer numbers",
-    body: "ΔW is as big as W, but it was generated from a tiny number of parameters. That is the whole trick — the update lives on a low-rank surface.",
+    title: "Same shape, far fewer parameters",
+    body: "ΔW is as large as W but is generated from a small number of parameters, because it is constrained to rank r. This constraint is the source of the saving.",
   },
   {
     title: "Scale, then add",
-    body: "The update is scaled by alpha/r before it is added, so changing r does not change how strongly the adapter speaks.",
+    body: "The update is multiplied by alpha/r before it is added to W. This keeps the size of the update comparable when r changes.",
   },
   {
-    title: "Merge, and inference is free",
-    body: "Once trained, W + (alpha/r)·BA can be folded back into a single matrix of the original shape. The deployed model has the same architecture and the same latency as before.",
+    title: "Merge, and inference costs nothing extra",
+    body: "After training, W + (alpha/r)·BA can be stored as a single matrix of the original shape. The deployed model then has the same architecture and the same latency as the original.",
   },
 ] as const;
 
@@ -151,9 +151,9 @@ export default function LoRAAnimation({ rank }: { rank: number }) {
       )}
       {step >= 3 && (
         <p className="muted anim-scale-note">
-          The B and A slivers are drawn at a minimum visible width — at true scale a
-          rank-{rank} column beside a 3,584-wide matrix would be under a pixel. The bar
-          above is to scale.
+          B and A are drawn at a minimum visible width. At true scale, a rank-{rank}{" "}
+          strip beside a matrix 3,584 wide would be narrower than a pixel. The bar above
+          is drawn to scale.
         </p>
       )}
 

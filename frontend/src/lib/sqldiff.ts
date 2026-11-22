@@ -111,7 +111,7 @@ export function equivalenceReason(sqls: string[]): string | null {
     const agg = [...aggs].find((a) => a && AGGREGATES.includes(a));
     return `One version wraps ${[...cols][0]} in ${agg}() and the other reads it `
       + `directly. The WHERE clause here matches a single row, and ${agg}() of one `
-      + "value is that value — so both return the same cell.";
+      + "value is that value, so both return the same cell.";
   }
 
   return null;

@@ -87,7 +87,7 @@ export default function ExperimentRunner({ v, color, gpuId }: {
       {phase === "idle" ? (
         <button className="train-btn" onClick={run}>
           Run experiment
-          <span className="train-btn-sub">replays the measured run — nothing is trained</span>
+          <span className="train-btn-sub">replays the recorded run; nothing is trained</span>
         </button>
       ) : (
         <>
@@ -95,7 +95,7 @@ export default function ExperimentRunner({ v, color, gpuId }: {
             <div className="replay-head">
               <span>Training loss <Provenance source="measured" /></span>
               <span className="mono replay-readout">
-                {at ? `step ${at.step.toLocaleString()} · loss ${at.loss.toFixed(4)}` : "—"}
+                {at ? `step ${at.step.toLocaleString()} · loss ${at.loss.toFixed(4)}` : "not started"}
               </span>
             </div>
             <ResponsiveContainer width="100%" height={190}>
@@ -119,7 +119,7 @@ export default function ExperimentRunner({ v, color, gpuId }: {
               </LineChart>
             </ResponsiveContainer>
             <p className="muted">
-              The real recorded curve, log axis, spikes preserved as they occurred.
+              The recorded loss curve on a log axis, with spikes shown as they occurred.
             </p>
           </div>
 
