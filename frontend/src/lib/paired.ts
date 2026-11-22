@@ -77,7 +77,7 @@ export function pairOf(s: PairedStats, a: string, b: string): PairedResult | nul
 
 export function fmtP(p: number): string {
   if (p < 0.001) return "< 0.001";
-  return p < 0.01 ? p.toFixed(3) : p.toFixed(2);
+  return p < 0.1 ? p.toFixed(3) : p.toFixed(2);
 }
 
 /** Signed percentage points, one decimal. */

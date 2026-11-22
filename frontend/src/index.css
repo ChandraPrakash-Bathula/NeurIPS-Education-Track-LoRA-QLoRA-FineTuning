@@ -584,3 +584,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 tr.row-on td { background: var(--raised); }
 .family td { vertical-align: top; text-align: left; }
 .family th { text-align: left; }
+
+/* facet panels sit in a grid; the stacked-card margin would offset all but the first */
+.facets .card { margin: 0; }
+/* the PEFT table scrolls sideways on phones instead of crushing its columns */
+table.family { min-width: 760px; }

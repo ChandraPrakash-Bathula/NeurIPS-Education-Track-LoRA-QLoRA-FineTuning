@@ -92,10 +92,10 @@ export default function RankCurve({
               ) : null
             }
           />
-          <Line type="monotone" dataKey="lora" stroke={loraColor} strokeWidth={2}
+          <Line type="linear" dataKey="lora" stroke={loraColor} strokeWidth={2}
                 dot={{ r: 4, fill: loraColor, stroke: "var(--surface-1)", strokeWidth: 2 }}
                 isAnimationActive={false} connectNulls />
-          <Line type="monotone" dataKey="qlora" stroke={qloraColor} strokeWidth={2}
+          <Line type="linear" dataKey="qlora" stroke={qloraColor} strokeWidth={2}
                 dot={{ r: 4, fill: qloraColor, stroke: "var(--surface-1)", strokeWidth: 2 }}
                 isAnimationActive={false} connectNulls />
         </LineChart>

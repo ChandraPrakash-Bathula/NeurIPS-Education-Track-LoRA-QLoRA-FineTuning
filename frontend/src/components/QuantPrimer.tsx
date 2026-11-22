@@ -89,8 +89,8 @@ export default function QuantPrimer() {
       <p className="body">
         Average error at {bits} bits: <strong>{meanErr.toFixed(4)}</strong>. Fewer bits
         means fewer levels, bigger gaps between them, and bigger rounding errors. Try 2
-        and 8. QLoRA uses 4 bits, and the next section shows how it places those 16
-        levels better than evenly.
+        and 8. QLoRA uses 4 bits, and the section on NF4 below shows how it places those 16
+        levels more effectively than even spacing.
       </p>
     </section>
   );

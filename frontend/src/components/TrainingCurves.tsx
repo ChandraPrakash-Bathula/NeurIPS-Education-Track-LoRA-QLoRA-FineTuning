@@ -113,9 +113,9 @@ export default function TrainingCurves({ variants, dark }: { variants: Variant[]
       </div>
       <div className="chart-note">
         Loss is plotted on a log axis because every run falls by roughly two orders of
-        magnitude, and the spikes during training (QLoRA r=64 reaches 5.28 at step
-        3,025) would otherwise flatten the rest of the curve. Each spike recovers within
-        a few hundred steps.
+        magnitude, and occasional spikes would otherwise flatten the rest of the curve.
+        The largest is in QLoRA r=64, which reaches 5.28 at step 3,025 (select it above
+        to see it); each spike recovers within a few hundred steps.
       </div>
     </ChartCard>
   );

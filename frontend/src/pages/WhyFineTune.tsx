@@ -121,8 +121,7 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
           })}
         </div>
         <p className="muted">
-          Rates are typical on-demand rental prices, not measurements. The runs used
-          an H200.
+          Memory figures are measured. The runs themselves used an H200.
         </p>
       </section>
 
@@ -135,7 +134,8 @@ export default function WhyFineTune({ lab, onNext }: { lab: Lab; onNext: () => v
           <Kpi v={money(costUsd(full.trainingMinutes, "h100"))} l="at $2.99/hr on an H100" />
         </div>
         <p className="body">
-          The compute cost is modest. The larger cost is the{" "}
+          The hourly rate is a typical on-demand rental price, not a measurement. The
+          compute cost is modest. The larger cost is the{" "}
           <strong>{size(full.checkpointMb)} checkpoint</strong>, a complete copy of the
           model for a single task. Ten tasks require ten copies, or{" "}
           {size(full.checkpointMb * 10)} of storage, and switching tasks means loading a

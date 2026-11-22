@@ -38,6 +38,9 @@ export default function ServingBaseComparison() {
 
   const meanDrop = rows.reduce((s, r) => s + (r.fourBit - r.bf16), 0) / rows.length;
   const allDown = rows.every((r) => r.bf16 < r.fourBit);
+  const drops = rows.map((r) => r.fourBit - r.bf16);
+  const minDrop = Math.min(...drops);
+  const maxDrop = Math.max(...drops);
 
   return (
     <>
@@ -75,8 +78,8 @@ export default function ServingBaseComparison() {
         {(1000).toLocaleString()} questions.
       </p>
       <p className="body">
-        Is the drop real? Tested one rank at a time, mostly not: each drop is one or two
-        points, and only {paired ? paired.serving.filter((x) => x.mcnemar_p < 0.05).length : "…"}{" "}
+        Is the drop real? Tested one rank at a time, mostly not: the drops range from{" "}
+        {(minDrop * 100).toFixed(1)} to {(maxDrop * 100).toFixed(1)} points, and only {paired ? paired.serving.filter((x) => x.mcnemar_p < 0.05).length : "…"}{" "}
         of the five reaches p &lt; 0.05. The stronger evidence is that all five move in
         the same direction. To test this directly, we average the five adapters'
         results per question and apply a paired sign-flip test:{" "}
