@@ -25,8 +25,9 @@ export default function ModelScale({ lab }: { lab: Lab }) {
     lora: lab.byId.get("lora_r16")!.peakMemoryGb,
     qlora: lab.byId.get("qlora_r16")!.peakMemoryGb,
   };
-  const cell = (v: number) => (
-    <td className={v < T4_GB ? "hi" : ""}>{v.toFixed(1)} GB</td>
+  // Green only if it would really fit: where a measured peak exists (7B), it must fit too.
+  const cell = (v: number, peak?: number) => (
+    <td className={v < T4_GB && (peak === undefined || peak < T4_GB) ? "hi" : ""}>{v.toFixed(1)} GB</td>
   );
 
   return (
@@ -51,9 +52,9 @@ export default function ModelScale({ lab }: { lab: Lab }) {
               <tr key={m.id}>
                 <td>{m.id}</td>
                 <td>{(m.params / 1e9).toFixed(2)} B</td>
-                {cell(gb(m.params, FULL_BPP))}
-                {cell(gb(m.params, LORA_BPP))}
-                {cell(gb(m.params, QLORA_BPP))}
+                {cell(gb(m.params, FULL_BPP), m.id === "7B" ? measured.full : undefined)}
+                {cell(gb(m.params, LORA_BPP), m.id === "7B" ? measured.lora : undefined)}
+                {cell(gb(m.params, QLORA_BPP), m.id === "7B" ? measured.qlora : undefined)}
               </tr>
             ))}
             <tr className="row-total">
@@ -73,8 +74,9 @@ export default function ModelScale({ lab }: { lab: Lab }) {
         common setup with fp32 master weights needs about 16). Activations are
         additional. At 7B, with batches of 8 sequences of 512 tokens, they account for
         the gap between the calculated and measured rows; smaller batches reduce them.
-        Green marks configurations under 16 GB, the memory of a free Colab T4, before
-        activations.
+        Green marks configurations under 16 GB, the memory of a free Colab T4. For the
+        smaller models this is an estimate before activations; for 7B, where peaks were
+        measured, none of the three methods fits.
       </p>
       <div className="callout">
         <strong>Run a small version yourself</strong>

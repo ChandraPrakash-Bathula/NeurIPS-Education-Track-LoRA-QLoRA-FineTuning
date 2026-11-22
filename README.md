@@ -1,5 +1,10 @@
 # Interactive Fine-Tuning : Full Fine Tuning, LoRA, QLoRA.
 
+**Accepted at NeurIPS 2026, Education Track.**
+[OpenReview](https://openreview.net/forum?id=doKkjRT1wm) ·
+[NeurIPS 2026 virtual page](https://neurips.cc/virtual/2026/loc/sydney/180242) ·
+[Live lab on Hugging Face](https://huggingface.co/spaces/ChandraPrakashBathula/finetuning-laboratory)
+
 A four-part lesson built on eleven real fine-tuning experiments on
 `Qwen/Qwen2.5-7B-Instruct` over WikiSQL.
 
