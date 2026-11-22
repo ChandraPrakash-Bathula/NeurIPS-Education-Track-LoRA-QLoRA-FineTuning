@@ -13,6 +13,7 @@ import SqlLab from "../components/SqlLab";
 import PairedTest from "../components/PairedTest";
 import { useBackend } from "../lib/useBackend";
 import Provenance from "../components/Provenance";
+import ModelScale from "../components/ModelScale";
 import { variantColor, methodColor } from "../lib/palette";
 
 const METHODS: Method[] = ["full_ft", "lora", "qlora"];
@@ -271,6 +272,8 @@ export default function Playground({ lab, dark }: { lab: Lab; dark: boolean }) {
           </li>
         </ol>
       </section>
+
+      <ModelScale lab={lab} />
     </article>
   );
 }

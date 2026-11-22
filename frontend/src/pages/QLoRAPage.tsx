@@ -3,6 +3,7 @@ import type { Lab } from "../lib/registry";
 import { ARCH, RANKS } from "../lib/arch";
 import { pct, size, duration } from "../lib/format";
 import QuantViz from "../components/QuantViz";
+import QuantPrimer from "../components/QuantPrimer";
 import QLoRAArchDiagram from "../components/QLoRAArchDiagram";
 import ServingBaseComparison from "../components/ServingBaseComparison";
 import { usePaired, pairOf, fmtP } from "../lib/paired";
@@ -35,6 +36,8 @@ export default function QLoRAPage({ lab, onNext }: { lab: Lab; onNext: () => voi
           bits instead of sixteen.
         </p>
       </header>
+
+      <QuantPrimer />
 
       <QLoRAArchDiagram />
 

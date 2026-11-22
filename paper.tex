@@ -137,15 +137,17 @@ A learner who completes the material will be able to:
 
 \section{Linked Papers}
 
-The low-rank re-parameterization and merge-at-inference property are introduced in [3], while [2] introduces the NF4 quantization, double quantization, and paged optimizers used by QLoRA. [1] shows that the gap between LoRA and full fine-tuning depends on the training regime, with larger differences during continued pretraining and smaller differences under instruction fine-tuning at higher ranks. [5] further shows that similar task scores do not imply identical learned solutions. [4] demonstrates the serving benefits of compact LoRA adapters, while [6] examines parameter-efficient fine-tuning across 310 models. We use WikiSQL [7] so that generated SQL can be evaluated directly against the database without relying on an LLM judge.
+PEFT methods fall into broad families: adapter methods insert small trainable modules into each block [8, 9], prompt methods learn extra input embeddings and leave the model untouched [10, 11], and reparameterization methods such as LoRA learn an update to existing weights [3]. TinyTL [12] shows that stored activations, not trainable parameters, often limit training memory, which is the effect the QLoRA lesson measures. The lesson introduces these families before LoRA, but measures only LoRA and QLoRA. The low-rank re-parameterization and merge-at-inference property are introduced in [3], while [2] introduces the NF4 quantization, double quantization, and paged optimizers used by QLoRA. [1] shows that the gap between LoRA and full fine-tuning depends on the training regime, with larger differences during continued pretraining and smaller differences under instruction fine-tuning at higher ranks. [5] further shows that similar task scores do not imply identical learned solutions. [4] demonstrates the serving benefits of compact LoRA adapters, while [6] examines parameter-efficient fine-tuning across 310 models. We use WikiSQL [7] so that generated SQL can be evaluated directly against the database without relying on an LLM judge.
 
 \section{Teaching Materials Summary}
 
 The submission provides an \textbf{interactive fine-tuning laboratory}, a \textbf{reproducible experiment replay}, and supporting code files and artifacts built from eleven real fine-tuning experiments on Qwen/Qwen2.5-7B-Instruct over WikiSQL. The four-part lesson covers full fine-tuning, LoRA, QLoRA, and a comparison playground. Learners can explore model outputs, accuracy, memory, checkpoint size, training curves, and rank-dependent trade-offs using recorded experimental results.
 
-The LoRA lesson includes an eight-step walkthrough of $\Delta W = BA$ using a real \texttt{q\_proj}, while the QLoRA lesson provides an interactive NF4 quantization example and memory calculations. The playground allows learners to replay experiments, compare variants across metrics, and inspect all 1,000 held-out questions. On 48 of them all eleven variants are right despite writing different SQL, and 109 are missed by all eleven (54 of those with differing SQL).
+The LoRA lesson opens with an overview of the PEFT families and includes an eight-step walkthrough of $\Delta W = BA$ using a real \texttt{q\_proj}. The QLoRA lesson opens with an interactive primer on what rounding a weight to fewer bits does, before introducing NF4 and the memory calculations. The playground allows learners to replay experiments, compare variants across metrics, and inspect all 1,000 held-out questions. On 48 of them all eleven variants are right despite writing different SQL, and 109 are missed by all eleven (54 of those with differing SQL).
 
-Every displayed result traces to a recorded artifact, model configuration, or explicit calculation. The eleven experiment artifacts, registry, per-question outputs, paired significance tests (\texttt{scripts/paired\_stats.py}), figures, analysis scripts, and application source code are included so that the results can be inspected and reproduced without retraining the models. An optional inference backend is also provided for live experimentation on suitable CUDA hardware.
+Every displayed result traces to a recorded artifact, model configuration, or explicit calculation. The eleven experiment artifacts, registry, per-question outputs, paired significance tests (\texttt{scripts/paired\_stats.py}), figures, analysis scripts, and application source code are included so that the results can be inspected and reproduced without retraining the models.
+
+Retraining a 7B model needs a data-centre GPU, so the material also includes a notebook (\texttt{notebooks/mini\_lab.ipynb}) that runs the same experiment with LoRA on Qwen2.5-0.5B-Instruct, the smallest model in the same family. It trains in roughly 10--20 minutes on a free Colab T4, so learners can change one setting at a time (rank, learning rate, training-set size) and test whether the conclusions above hold at that scale. The playground also shows how the measured memory figures scale down to 0.5B--3B models. An optional inference backend is also provided for live experimentation on suitable CUDA hardware.
 \section*{References}
 {
 \small
@@ -163,6 +165,16 @@ Every displayed result traces to a recorded artifact, model configuration, or ex
 [6] Zhao, J., Wang, T., Abid, W., Angus, G., Garg, A., Kinnison, J., Sherstinsky, A., Molino, P., Addair, T., \& Rishi, D. (2024). LoRA Land: 310 Fine-tuned LLMs that rival GPT-4, a technical report. https://arxiv.org/abs/2405.00732
 
 [7] Zhong, V., Xiong, C., \& Socher, R. (2017). Seq2SQL: Generating structured queries from natural language using reinforcement learning. https://arxiv.org/abs/1709.00103
+
+[8] Houlsby, N., Giurgiu, A., Jastrzebski, S., Morrone, B., de Laroussilhe, Q., Gesmundo, A., Attariyan, M., \& Gelly, S. (2019). Parameter-efficient transfer learning for NLP. International Conference on Machine Learning (ICML). https://arxiv.org/abs/1902.00751
+
+[9] Chen, S., Ge, C., Tong, Z., Wang, J., Song, Y., Wang, J., \& Luo, P. (2022). AdaptFormer: Adapting vision transformers for scalable visual recognition. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2205.13535
+
+[10] Lester, B., Al-Rfou, R., \& Constant, N. (2021). The power of scale for parameter-efficient prompt tuning. Empirical Methods in Natural Language Processing (EMNLP). https://arxiv.org/abs/2104.08691
+
+[11] Zeng, R., Han, C., Wang, Q., Wu, C., Geng, T., Huang, L., Wu, Y. N., \& Liu, D. (2024). Visual Fourier prompt tuning. Advances in Neural Information Processing Systems (NeurIPS).
+
+[12] Cai, H., Gan, C., Zhu, L., \& Han, S. (2020). TinyTL: Reduce memory, not parameters for efficient on-device learning. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2007.11622
 }
 \section{Resources}
 \textbf{GitHub:} \url{https://github.com/ChandraPrakash-Bathula/FineTuning}\\

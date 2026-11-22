@@ -9,6 +9,7 @@ import LoRAAnimation from "../components/LoRAAnimation";
 import LoRAArchDiagram from "../components/LoRAArchDiagram";
 import { Matrix, matrixSize, sharedUnit } from "../components/Matrix";
 import RankCurve from "../components/RankCurve";
+import PeftFamily from "../components/PeftFamily";
 import { usePaired, pairOf, fmtP } from "../lib/paired";
 
 export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolean; onNext: () => void }) {
@@ -30,6 +31,8 @@ export default function LoRAPage({ lab, dark, onNext }: { lab: Lab; dark: boolea
           low-rank correction that gets added on top.
         </p>
       </header>
+
+      <PeftFamily />
 
       <LoRAArchDiagram />
 
