@@ -28,7 +28,8 @@ const FAMILIES: Family[] = [
       { label: "Prompt tuning (Lester et al., 2021)", href: "https://arxiv.org/abs/2104.08691" },
       { label: "Prefix tuning (Li & Liang, 2021)", href: "https://arxiv.org/abs/2101.00190" },
       { label: "Visual prompt tuning (Jia et al., 2022)", href: "https://arxiv.org/abs/2203.12119" },
-      { label: "Visual Fourier prompt tuning (Zeng et al., 2024)" },
+      { label: "Visual Fourier prompt tuning (Zeng et al., 2024)", href: "https://arxiv.org/abs/2411.01327" },
+      { label: "Survey (Xiao et al., 2026)", href: "https://arxiv.org/abs/2510.13219" },
     ],
   },
   {
