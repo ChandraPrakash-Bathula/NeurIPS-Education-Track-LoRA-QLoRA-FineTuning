@@ -11,6 +11,11 @@ license: mit
 
 # Interactive Fine-Tuning Laboratory
 
+**Accepted at NeurIPS 2026, Education Track.**
+[Paper (OpenReview)](https://openreview.net/forum?id=doKkjRT1wm) ·
+[NeurIPS 2026 page](https://neurips.cc/virtual/2026/loc/sydney/180242) ·
+[Code, data and slides (GitHub)](https://github.com/ChandraPrakash-Bathula/FineTuning)
+
 The lesson plus live inference. FastAPI serves the built frontend and the API on
 one origin.
 
@@ -18,9 +23,9 @@ one origin.
 
 | `LOAD_BASES` | Serves | Minimum |
 |---|---|---|
-| `qlora` | QLoRA adapters | Nvidia T4 — 16 GB |
-| `both` (default) | LoRA + QLoRA | Nvidia L4 / A10G — 24 GB |
-| `both` + `LOAD_FULL_FT=1` | all eleven | L40S — 48 GB |
+| `qlora` | QLoRA adapters | Nvidia T4, 16 GB |
+| `both` (default) | LoRA + QLoRA | Nvidia L4 / A10G, 24 GB |
+| `both` + `LOAD_FULL_FT=1` | all eleven | L40S, 48 GB |
 
 Set these under Settings → Variables:
 
@@ -35,4 +40,4 @@ first request rather than during it; `/api/health` reports `models: loading | re
 and the UI shows the progress.
 
 On CPU hardware the Space still serves the whole lesson and reports live inference
-as unavailable — it will not try to load a 7B model into RAM.
+as unavailable; it will not try to load a 7B model into RAM.
